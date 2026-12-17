@@ -1275,37 +1275,49 @@ export function createReceiptPaperTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-// Generate Pizzeria Storefront Window glass decal texture
+// Generate Pizzeria Interior Wooden Entrance Signboard texture ("MIKEY'S PIZZERIA")
 export function createStorefrontWindowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
-  canvas.height = 512;
+  canvas.height = 320;
   const ctx = canvas.getContext('2d')!;
 
-  // Transparent glass with subtle warm city reflection
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Rich espresso-mahogany wooden signboard backing
+  const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bg.addColorStop(0, '#1e120b');
+  bg.addColorStop(0.5, '#2b1910');
+  bg.addColorStop(1, '#190e08');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Gold Leaf Arched Sign
+  // Double vintage gold-leaf ornamental border
   ctx.save();
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+  ctx.strokeStyle = 'rgba(232, 195, 116, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+
+  // Gold Leaf Title
   ctx.textAlign = 'center';
   ctx.fillStyle = '#e8c374';
-  ctx.shadowColor = '#d4af37';
-  ctx.shadowBlur = 10;
-  ctx.font = 'bold 54px Georgia, serif';
-  ctx.fillText("MIKEY'S PIZZERIA", canvas.width / 2, 160);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+  ctx.shadowBlur = 8;
+  ctx.font = 'bold 68px Georgia, serif';
+  ctx.fillText("MIKEY'S PIZZERIA", canvas.width / 2, 128);
 
   ctx.font = 'bold 24px sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText('AUTHENTIC WOOD-FIRED ARTISANAL HOMELAB', canvas.width / 2, 210);
+  ctx.fillStyle = '#f5ead6';
+  ctx.fillText('AUTHENTIC WOOD-FIRED ARTISANAL HOMELAB', canvas.width / 2, 186);
 
-  ctx.font = 'italic 20px serif';
+  ctx.font = 'italic 20px Georgia, serif';
   ctx.fillStyle = '#e8c374';
-  ctx.fillText('• EST. 2021 • DINE IN & TAKEOUT •', canvas.width / 2, 250);
+  ctx.fillText('• EST. 2021 • DINE IN & TAKEOUT • OPEN 24/7/365 •', canvas.width / 2, 236);
 
-  // Hour decal
-  ctx.font = '16px monospace';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText('OPEN 24/7/365 • 99.99% UPTIME', canvas.width / 2, 310);
+  ctx.font = 'bold 16px monospace';
+  ctx.fillStyle = '#a8e6cf';
+  ctx.fillText('99.99% UPTIME  •  SOUTH CAROLINA', canvas.width / 2, 274);
   ctx.restore();
 
   const texture = new THREE.CanvasTexture(canvas);

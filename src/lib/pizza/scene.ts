@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { PizzaWorld } from './world';
 import { PizzaCamera, type StationName } from './camera';
 import { PizzaRaycaster } from './raycaster';
@@ -13,6 +14,7 @@ export class PizzaExperience {
   public clock = new THREE.Clock();
   public isRunning = false;
   private animationFrameId: number | null = null;
+  private envRenderTarget: THREE.WebGLRenderTarget | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -33,18 +35,30 @@ export class PizzaExperience {
     this.renderer.setSize(width, height, true);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.92;
+    this.renderer.toneMappingExposure = 0.70; // Cozy, easy-on-the-eyes warm evening exposure
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // All shadow-casting geometry and directional light are stationary — bake shadow map once instead of 60x/sec
+    // Shadow map bakes once after the Blender GLB loads (and on resize) instead of 60x/sec
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
+
+    // Physical PBR Environment Map (softened for cozy dim evening ambiance without harsh glare)
+    const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+    pmremGenerator.compileEquirectangularShader();
+    const roomEnv = new RoomEnvironment();
+    this.envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+    this.scene.environment = this.envRenderTarget.texture;
+    this.scene.environmentIntensity = 0.30;
+    roomEnv.dispose();
+    pmremGenerator.dispose();
 
     // 3. Camera Manager
     this.cameraManager = new PizzaCamera(this.canvas, width, height);
 
-    // 4. World
-    this.world = new PizzaWorld(this.scene);
+    // 4. World (loads Blender-built /models/pizzeria.glb + wires dynamic screens & animations)
+    this.world = new PizzaWorld(this.scene, () => {
+      this.renderer.shadowMap.needsUpdate = true;
+    });
 
     // 5. Raycaster
     this.raycaster = new PizzaRaycaster(this.canvas, this.cameraManager, this.world);
@@ -98,8 +112,9 @@ export class PizzaExperience {
   }
 
   public setDarkMode(isDark: boolean) {
-    this.renderer.toneMappingExposure = isDark ? 0.76 : 0.92;
+    this.renderer.toneMappingExposure = isDark ? 0.55 : 0.70;
     this.scene.background = new THREE.Color(isDark ? 0x080609 : 0x120c0a);
+    this.scene.environmentIntensity = isDark ? 0.14 : 0.30;
     this.world.setDarkMode(isDark);
   }
 
@@ -111,6 +126,10 @@ export class PizzaExperience {
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('orientationchange', this.onResize);
     this.cameraManager.destroy();
+    if (this.envRenderTarget) {
+      this.envRenderTarget.dispose();
+      this.envRenderTarget = null;
+    }
     this.renderer.dispose();
   }
 }

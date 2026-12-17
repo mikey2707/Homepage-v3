@@ -27,3 +27,8 @@ homelab-services.md
 
 # Claude Code local settings
 .claude/
+
+# Blender generated caches & regeneratable texture PNGs (packed in pizzeria.blend / pizzeria.glb)
+blender/textures/
+blender/__pycache__/
+blender/*.blend1
